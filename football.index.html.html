@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FC 27 Fan Edition</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101319;color:white;font-family:Arial,sans-serif}
+header{background:#171d25;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #b6ff00}
+.logo{font-size:27px;font-weight:900;color:#b6ff00}
+.coins{background:#292f39;padding:12px 20px;border-radius:25px;color:#b6ff00;font-weight:bold}
+nav{display:flex;gap:10px;padding:15px 5%;background:#1b222c;flex-wrap:wrap}
+button{border:0;padding:13px 20px;border-radius:7px;background:#b6ff00;color:#101319;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(1.15);transform:scale(1.02)}
+nav button{background:#303946;color:white}
+nav button.active{background:#b6ff00;color:#101319}
+main{padding:25px 5%;max-width:1250px;margin:auto}
+.page{display:none}.page.active{display:block}
+h1{font-size:34px;margin-bottom:8px}
+.sub{color:#aab2bd;margin-bottom:25px}
+.hero{background:linear-gradient(110deg,#253b2b,#101319);padding:35px;border-radius:16px;margin-bottom:25px}
+.hero h1{font-size:42px}
+.cards{display:flex;flex-wrap:wrap;gap:15px}
+.player{width:145px;min-height:190px;padding:12px;text-align:center;border-radius:12px;background:linear-gradient(145deg,#e9d99b,#8d682d);color:#171717;position:relative;border:2px solid #fff3bd}
+.player.gold{background:linear-gradient(145deg,#fff1ad,#bd8429)}
+.player.special{background:linear-gradient(145deg,#b7f5ff,#376c9c);color:#081a2b}
+.rating{font-size:30px;font-weight:900}
+.position{font-size:12px;font-weight:bold}
+.playername{font-size:15px;font-weight:bold;margin:10px 0}
+.stats{font-size:11px}
+.player button{margin-top:8px;padding:7px;font-size:11px}
+.pack{background:#252d38;padding:25px;border-radius:14px;width:230px;text-align:center}
+.packart{font-size:65px;margin:12px}
+.pitch{background:repeating-linear-gradient(0deg,#246b39,#246b39 65px,#2b7942 65px,#2b7942 130px);border:3px solid white;border-radius:14px;padding:20px;max-width:750px;margin:auto}
+.line{display:flex;justify-content:space-around;gap:8px;margin:20px 0}
+.slot{width:105px;min-height:90px;border:2px dashed #d7ffe0;border-radius:9px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;padding:5px;background:#174d2b99;cursor:pointer}
+.slot.filled{border-style:solid;background:#e8d99a;color:#171717;font-weight:bold}
+select{padding:12px;border-radius:7px;background:#303946;color:white;border:1px solid #657080}
+.notice{color:#b6ff00;margin:15px 0;min-height:22px}
+.list{background:#202832;padding:16px;border-radius:10px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{font-size:12px;color:#abb4c0}
+#match{background:#246b39;border:4px solid white;height:350px;border-radius:12px;position:relative;overflow:hidden}
+#ball{position:absolute;font-size:25px;left:50%;top:50%}
+#footballer{position:absolute;font-size:35px;left:50%;top:65%}
+.matchbuttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:15px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">FC 27 ULTIMATE TEAM</div>
+<div class="coins">🪙 <span id="coins">10000</span></div>
+</header>
+<nav>
+<button class="active" onclick="show('home',this)">START</button>
+<button onclick="show('packs',this)">PACKS</button>
+<button onclick="show('club',this)">MEIN VEREIN</button>
+<button onclick="show('squad',this)">TEAM</button>
+<button onclick="show('kickoff',this)">ANSTOSS</button>
+</nav>
+<main>
+<section id="home" class="page active">
+<div class="hero">
+<div class="small">WILLKOMMEN BEI DEINEM CLUB</div>
+<h1>DEIN TEAM. DEIN SPIEL.</h1>
+<p>Öffne Packs, sammle Stars und stelle deine eigene Mannschaft auf.</p>
+<button onclick="show('packs')">PACKS ÖFFNEN →</button>
+<button onclick="show('squad')" style="background:white">TEAM AUFSTELLEN</button>
+</div>
+<h2>Dein Verein</h2>
+<p id="homeinfo">Du hast noch keine Spieler gezogen.</p>
+</section>
+
+<section id="packs" class="page">
+<h1>SHOP</h1><p class="sub">Öffne Packs und entdecke neue Spieler.</p>
+<div class="cards">
+<div class="pack"><div class="packart">📦</div><h2>Premium Gold Pack</h2><p>3 zufällige Spieler</p><h3>3.000 🪙</h3><button onclick="openPack()">PACK ÖFFNEN</button></div>
+<div class="pack"><div class="packart">💎</div><h2>Jumbo Pack</h2><p>5 zufällige Spieler</p><h3>5.000 🪙</h3><button onclick="openJumbo()">PACK ÖFFNEN</button></div>
+</div>
+<div class="notice" id="packnotice"></div>
+<div class="cards" id="packresult"></div>
+</section>
+
+<section id="club" class="page">
+<h1>MEIN VEREIN</h1><p class="sub">Alle deine gezogenen Spieler. Füge sie deiner Mannschaft hinzu.</p>
+<div class="cards" id="clubcards"></div>
+</section>
+
+<section id="squad" class="page">
+<h1>MEIN TEAM</h1><p class="sub">Wähle einen Spieler aus deiner Sammlung und tippe anschließend auf einen Platz.</p>
+<div style="margin-bottom:15px">
+<select id="formation" onchange="drawSquad()">
+<option value="433">4-3-3</option><option value="442">4-4-2</option><option value="352">3-5-2</option>
+</select>
+</div>
+<div class="notice" id="squadnotice">Wähle zuerst unten einen Spieler aus.</div>
+<div class="pitch" id="pitch"></div>
+<h2>Spieler auswählen</h2>
+<div class="cards" id="squadcards"></div>
+</section>
+
+<section id="kickoff" class="page">
+<h1>ANSTOSS</h1><p class="sub">Spiele ein kleines Fußballspiel mit deinem Team.</p>
+<div class="hero"><h2>DEIN CLUB GEGEN DEN COMPUTER</h2><p>Steuere deinen Spieler mit WASD oder den Pfeiltasten. Leertaste = Schuss.</p><button onclick="startMatch()">SPIEL STARTEN</button></div>
+<div id="matcharea" style="display:none">
+<h2 id="score">0 : 0</h2>
+<div id="match"><div id="ball">⚽</div><div id="footballer">🏃</div></div>
+<div class="matchbuttons"><button onclick="shoot()">SCHIESSEN</button><button onclick="passBall()">PASS</button><button onclick="celebrate()">SIUUU!</button><button onclick="show('home')">MENÜ</button></div>
+<p class="notice" id="matchnotice">Viel Erfolg!</p>
+</div>
+</section>
+</main>
+<script>
+const players=[
+["Mbappé",91,"ST"],["Haaland",90,"ST"],["Vinícius Jr.",90,"LF"],
+["Bellingham",91,"ZOM"],["Salah",89,"RF"],["Kane",90,"ST"],
+["Ronaldo",90,"ST"],["Messi",91,"RF"],["Yamal",87,"RF"],
+["Van Dijk",90,"IV"],["Rüdiger",88,"IV"],["Hakimi",88,"RV"],
+["Theo Hernández",87,"LV"],["Rodri",91,"ZDM"],["De Bruyne",90,"ZM"],
+["Neuer",88,"TW"],["Courtois",90,"TW"],["Musiala",88,"ZOM"],
+["Foden",88,"RF"],["Griezmann",89,"ST"],["Saliba",88,"IV"]
+];
+let coins=10000,club=[],lineup={},selected=null,score=[0,0],x=50,y=65;
+function save(){localStorage.setItem("fc27save",JSON.stringify({coins,club,lineup}))}
+function load(){try{let d=JSON.parse(localStorage.getItem("fc27save"));if(d){coins=d.coins;club=d.club||[];lineup=d.lineup||{}}}catch(e){}update()}
+function update(){
+document.getElementById("coins").textContent=coins;
+document.getElementById("homeinfo").textContent=club.length+" Spieler in deinem Verein.";
+drawClub();drawSquad();save();
+}
+function show(id,btn){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+if(id==="club")drawClub();if(id==="squad")drawSquad();
+}
+function card(p,i,buttonText,action,style="gold"){
+return `<div class="player ${style}"><div class="rating">${p[1]}</div><div class="position">${p[2]}</div><div class="playername">${p[0]}</div><div class="stats">PACE • SCHUSS • PASS</div><button onclick="${action}(${i})">${buttonText}</button></div>`;
+}
+function drawClub(){
+document.getElementById("clubcards").innerHTML=club.length?club.map((p,i)=>card(p,i,"INS TEAM","selectPlayer")).join(""):"<p>Noch keine Spieler. Öffne dein erstes Pack!</p>";
+}
+function drawSquadCards(){
+document.getElementById("squadcards").innerHTML=club.map((p,i)=>card(p,i,"AUSWÄHLEN","selectPlayer")).join("");
+}
+function selectPlayer(i){
+selected=i;document.getElementById("squadnotice").textContent=club[i][0]+" ausgewählt. Tippe jetzt auf einen Platz!";
+show("squad");drawSquad();
+}
+function drawSquad(){
+let f=document.getElementById("formation").value;
+let rows=f==="433"?[["ST"],["LF","ZOM","RF"],["ZM","ZDM","ZM"],["LV","IV","IV","RV"],["TW"]]:
+f==="442"?[["ST","ST"],["LM","ZM","ZM","RM"],["LV","IV","IV","RV"],["TW"]]:
+[["ST","ST"],["ZOM","ZM","ZDM","ZM","ZOM"],["IV","IV","IV"],["TW"]];
+let pitch=document.getElementById("pitch");if(!pitch)return;
+pitch.innerHTML=rows.map((r,ri)=>`<div class="line">${r.map((pos,j)=>{
+let key=ri+"-"+j,p=lineup[key],name=p?club[p][0]:"+"+pos;
+return `<div class="slot ${p!==undefined?"filled":""}" onclick="placePlayer('${key}')">${name}<br><small>${p!==undefined?club[p][1]+" GES":pos}</small></div>`;
+}).join("")}</div>`).join("");
+drawSquadCards();
+}
+function placePlayer(key){
+if(selected===null){document.getElementById("squadnotice").textContent="Bitte zuerst einen Spieler auswählen.";return}
+lineup[key]=selected;selected=null;document.getElementById("squadnotice").textContent="Spieler erfolgreich aufgestellt!";
+drawSquad();save();
+}
+function openPack(){buyPack(3000,3)}
+function openJumbo(){buyPack(5000,5)}
+function buyPack(cost,count){
+let n=document.getElementById("packnotice"),out=document.getElementById("packresult");
+if(coins<cost){n.textContent="Nicht genug Coins!";return}
+coins-=cost;out.innerHTML="";
+for(let i=0;i<count;i++){
+let p=players[Math.floor(Math.random()*players.length)];
+club.push([...p]);let special=p[1]>=90?"special":"gold";
+out.innerHTML+=`<div class="player ${special}"><div class="rating">${p[1]}</div><div>${p[2]}</div><div class="playername">${p[0]}</div><div>NEUER SPIELER!</div></div>`;
+}
+n.textContent="PACK GEÖFFNET! Deine Spieler sind jetzt in deinem Verein.";
+update();
+}
+let keys={};
+document.addEventListener("keydown",e=>{
+keys[e.key.toLowerCase()]=true;
+if(e.code==="Space"){e.preventDefault();shoot()}
+});
+document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+let gameTimer;
+function startMatch(){
+document.getElementById("matcharea").style.display="block";
+score=[0,0];x=50;y=65;move();
+document.getElementById("score").textContent="0 : 0";
+document.getElementById("matchnotice").textContent="Spiel läuft! WASD oder Pfeiltasten zum Bewegen.";
+clearInterval(gameTimer);
+gameTimer=setInterval(()=>{
+if(keys.w||keys.arrowup)y-=1.5;if(keys.s||keys.arrowdown)y+=1.5;
+if(keys.a||keys.arrowleft)x-=1.5;if(keys.d||keys.arrowright)x+=1.5;
+x=Math.max(2,Math.min(94,x));y=Math.max(2,Math.min(94,y));move();
+},40);
+}
+function move(){
+document.getElementById("footballer").style.left=x+"%";
+document.getElementById("footballer").style.top=y+"%";
+document.getElementById("ball").style.left=(x+3)+"%";
+document.getElementById("ball").style.top=(y+1)+"%";
+}
+function shoot(){
+if(!document.getElementById("matcharea")||document.getElementById("matcharea").style.display==="none")return;
+if(Math.random()>.45){score[0]++;document.getElementById("matchnotice").textContent="TOOOOOOR! ⚽ SIUUUU!";}
+else document.getElementById("matchnotice").textContent="Knapp vorbei!";
+document.getElementById("score").textContent=score[0]+" : "+score[1];
+}
+function passBall(){document.getElementById("matchnotice").textContent="Pass gespielt! Lauf dich frei."}
+function celebrate(){document.getElementById("matchnotice").textContent="RONALDO: SIUUUUUU! 🥳"}
+load();
+</script>
+</body>
+</html>
